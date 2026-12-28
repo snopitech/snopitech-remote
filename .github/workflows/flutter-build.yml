@@ -538,6 +538,49 @@ jobs:
           name: rustdesk-unsigned-windows-${{ matrix.job.arch }}
           path: rustdesk
 
+      # ---- Snopitech (Dec 28 2026): the program file must be named SnopitechRemote.exe,
+      # ---- or "Install" fails ("Windows cannot find ...\SnopitechRemote.exe").
+      # ---- Builds a ready-to-use copy + a single-file SnopitechRemote-Setup.exe for the Hub.
+      # ---- The original rustdesk folder is left alone, so the steps below still work.
+      - name: Snopitech - copy with the right program name
+        if: env.UPLOAD_ARTIFACT == 'true'
+        shell: bash
+        run: |
+          rm -rf ./snopitech-remote
+          cp -r ./rustdesk ./snopitech-remote
+          mv ./snopitech-remote/rustdesk.exe ./snopitech-remote/SnopitechRemote.exe
+          ls -l ./snopitech-remote
+
+      - name: Snopitech - upload the ready folder
+        if: env.UPLOAD_ARTIFACT == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: snopitech-remote-windows-${{ matrix.job.arch }}
+          path: snopitech-remote
+
+      - name: Snopitech - build the single-file setup
+        if: env.UPLOAD_ARTIFACT == 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          sed -i '/dpiAware/d' res/manifest.xml
+          pushd ./libs/portable
+          pip3 install --only-binary=:all: --require-hashes -r ../../.github/requirements/portable-pack.txt
+          python3 ./generate.py -f ../../snopitech-remote/ -o . -e ../../snopitech-remote/SnopitechRemote.exe
+          popd
+          mkdir -p ./snopitech-setup
+          mv ./target/release/rustdesk-portable-packer.exe ./snopitech-setup/SnopitechRemote-Setup-${{ matrix.job.arch }}.exe
+          ls -l ./snopitech-setup
+
+      - name: Snopitech - upload the single-file setup
+        if: env.UPLOAD_ARTIFACT == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: SnopitechRemote-Setup-windows-${{ matrix.job.arch }}
+          path: snopitech-setup
+          if-no-files-found: error
+
       - name: Sign rustdesk files
         if: env.UPLOAD_ARTIFACT == 'true' && env.SIGN_BASE_URL != '-2'
         shell: bash
