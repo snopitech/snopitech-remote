@@ -129,14 +129,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Install Syft
         run: |
@@ -235,14 +255,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Restore bridge files
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -734,14 +774,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Install LLVM and Clang
         uses: rustdesk-org/install-llvm-action-32bit@6aa7d9ad3df84dff01cd4596dd0fc880a7f47fce # no release tag; commit 2026-05-26
@@ -968,14 +1028,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Install flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -1107,14 +1187,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Import the codesign cert
         if: env.MACOS_P12_BASE64 != null
@@ -1697,14 +1797,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Check JNI natives are in ffi.FFI
         # Custom clients rename com.carriez.flutter_hbb; only ffi.FFI keeps its name.
@@ -2009,14 +2129,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Install flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -2191,14 +2331,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Set Swap Space
         uses: pierotofy/set-swap-space@49819abfb41bd9b44fb781159c033dba90353a7c # v1.0
@@ -2661,14 +2821,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
@@ -2978,14 +3158,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Modify vcpkg.json for armv7
         if: matrix.job.vcpkg-triplet == 'arm-linux'
@@ -3227,14 +3427,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Download Binary
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -3313,14 +3533,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Download Binary
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -3386,14 +3626,34 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Use Snopitech server
+      - name: Use Snopitech server and branding
         shell: bash
         run: |
           F=libs/hbb_common/src/config.rs
           sed -i 's|"rs-ny.rustdesk.com"|"74.208.174.213"|' $F
           sed -i 's|"OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="|"P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg="|' $F
-          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY" $F
-          grep -q '"74.208.174.213"' $F && grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          sed -i 's|APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned())|APP_NAME: RwLock<String> = RwLock::new("SnopitechRemote".to_owned())|' $F
+          grep -n "RENDEZVOUS_SERVERS\|pub const RS_PUB_KEY\|pub static ref APP_NAME" $F
+          grep -q '"74.208.174.213"' $F
+          grep -q 'P+votnCdBHPZvgnBjEwcwfOIPpNx8Ahz0vS+zF54hMg=' $F
+          grep -q '"SnopitechRemote"' $F
+          B=snopitech-brand
+          if [ -d "$B" ]; then
+            cp -f "$B/app_icon.ico" flutter/windows/runner/resources/app_icon.ico
+            cp -f "$B/icon.ico" res/icon.ico
+            cp -f "$B/icon.ico" flutter/assets/icon.ico
+            cp -f "$B/tray-icon.ico" res/tray-icon.ico
+            cp -f "$B/icon.png" res/icon.png
+            cp -f "$B/icon-512.png" flutter/assets/icon.png
+            cp -f "$B/32x32.png" "$B/64x64.png" "$B/128x128.png" "$B/128x128@2x.png" res/
+            echo "Snopitech icons copied"
+          else
+            echo "snopitech-brand folder not found, keeping RustDesk icons"
+          fi
+          RC=flutter/windows/runner/Runner.rc
+          sed -i 's|"RustDesk Remote Desktop"|"Snopitech Remote Desktop"|; s|"ProductName", "RustDesk"|"ProductName", "Snopitech Remote"|; s|"CompanyName", "Purslane Tech Pte. Ltd."|"CompanyName", "Snopitech LLC"|; s|Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved.|Copyright © 2026 Snopitech LLC. All rights reserved.|' $RC
+          sed -i 's|^ProductName = "RustDesk"|ProductName = "Snopitech Remote"|; s|^FileDescription = "RustDesk Remote Desktop"|FileDescription = "Snopitech Remote Desktop"|; s|^LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."|LegalCopyright = "Copyright © 2026 Snopitech LLC. All rights reserved."|' Cargo.toml
+          grep -n "ProductName\|FileDescription\|CompanyName" $RC Cargo.toml || true
 
       - name: Prepare env
         run: |
